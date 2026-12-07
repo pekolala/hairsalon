@@ -56,9 +56,30 @@ body {
 }
 
 /* 見出し：プロポーショナルメトリクスと自然な改行 */
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4, h5, h6, dt {
   font-feature-settings: "palt";
+  word-break: auto-phrase;
+  line-break: strict;
+  overflow-wrap: break-word;
   text-wrap: balance;
+}
+
+/* 本文・リスト・表セルの禁則処理と折り返し制御 */
+p, li, dd, td {
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+
+/* 文節単位の改行制御ユーティリティ */
+.ib {
+  display: inline-block;
+}
+
+/* PC専用改行（スマホ幅では非表示） */
+@media (max-width: 640px) {
+  .pc-br {
+    display: none;
+  }
 }
 
 h1.font-serif,

@@ -14,12 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (bgVideo) {
     const playVideo = () => {
       bgVideo.play().catch(err => {
-        console.log("Autoplay prevented or video loading. Retrying on user interaction...", err);
+        console.log('Autoplay prevented or video loading. Retrying on user interaction...', err);
       });
     };
-    
+
     playVideo();
-    // Fallback: play on first user interaction if blocked
     document.addEventListener('click', playVideo, { once: true });
     document.addEventListener('touchstart', playVideo, { once: true });
   }
@@ -30,8 +29,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let lenis;
   if (typeof Lenis !== 'undefined') {
     lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       direction: 'vertical',
       gestureDirection: 'vertical',
       smooth: true,
@@ -41,8 +40,9 @@ document.addEventListener('DOMContentLoaded', () => {
       infinite: false,
     });
 
-    // Synchronize ScrollTrigger updates with Lenis scrolling
-    lenis.on('scroll', ScrollTrigger.update);
+    if (typeof ScrollTrigger !== 'undefined') {
+      lenis.on('scroll', ScrollTrigger.update);
+    }
 
     function raf(time) {
       lenis.raf(time);
@@ -61,21 +61,21 @@ document.addEventListener('DOMContentLoaded', () => {
   function handleScroll() {
     const scrollY = window.scrollY;
 
-    // Toggle Header Scrolled Class
-    if (scrollY > 80) {
-      header.classList.add('scrolled');
-      header.classList.remove('py-6');
-      header.classList.add('py-4');
-    } else {
-      header.classList.remove('scrolled');
-      header.classList.remove('py-4');
-      header.classList.add('py-6');
+    if (header) {
+      if (scrollY > 80) {
+        header.classList.add('scrolled');
+        header.classList.remove('py-6');
+        header.classList.add('py-4');
+      } else {
+        header.classList.remove('scrolled');
+        header.classList.remove('py-4');
+        header.classList.add('py-6');
+      }
     }
 
-    // Toggle Floating CTA and Mobile Bar visibility
     if (scrollY > 400) {
       if (floatingCta) {
-        floatingCta.classList.remove('opacity-0', 'translate-y-4');
+        floatingCta.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
         floatingCta.classList.add('opacity-100', 'translate-y-0');
       }
       if (mobileCtaBar) {
@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } else {
       if (floatingCta) {
-        floatingCta.classList.add('opacity-0', 'translate-y-4');
+        floatingCta.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
         floatingCta.classList.remove('opacity-100', 'translate-y-0');
       }
       if (mobileCtaBar) {
@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.addEventListener('scroll', handleScroll, { passive: true });
-  handleScroll(); // Run once initially
+  handleScroll();
 
   // ==========================================================================
   // 4. Fullscreen Overlay Menu
@@ -105,22 +105,33 @@ document.addEventListener('DOMContentLoaded', () => {
   const overlayLinks = document.querySelectorAll('.overlay-nav a');
 
   if (menuBtn && menuOverlay) {
+    function closeMenu() {
+      document.body.classList.remove('menu-open');
+      document.body.style.overflow = '';
+      menuBtn.classList.remove('active');
+      menuOverlay.classList.remove('active');
+      menuOverlay.classList.add('invisible', 'opacity-0');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      menuBtn.setAttribute('aria-label', 'メニューを開く');
+      if (lenis) lenis.start();
+    }
+
+    function openMenu() {
+      document.body.classList.add('menu-open');
+      document.body.style.overflow = 'hidden';
+      menuBtn.classList.add('active');
+      menuOverlay.classList.add('active');
+      menuOverlay.classList.remove('invisible', 'opacity-0');
+      menuBtn.setAttribute('aria-expanded', 'true');
+      menuBtn.setAttribute('aria-label', 'メニューを閉じる');
+      if (lenis) lenis.stop();
+    }
+
     function toggleMenu() {
-      const isOpen = document.body.classList.contains('menu-open');
-      if (isOpen) {
-        document.body.classList.remove('menu-open');
-        menuBtn.classList.remove('active');
-        menuOverlay.classList.remove('active');
-        menuOverlay.classList.add('invisible', 'opacity-0');
-        menuBtn.setAttribute('aria-expanded', 'false');
-        if (lenis) lenis.start(); // Enable scroll
+      if (document.body.classList.contains('menu-open')) {
+        closeMenu();
       } else {
-        document.body.classList.add('menu-open');
-        menuBtn.classList.add('active');
-        menuOverlay.classList.add('active');
-        menuOverlay.classList.remove('invisible', 'opacity-0');
-        menuBtn.setAttribute('aria-expanded', 'true');
-        if (lenis) lenis.stop(); // Disable scroll
+        openMenu();
       }
     }
 
@@ -129,16 +140,14 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleMenu();
     });
 
-    // Close menu when clicking links
     overlayLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        document.body.classList.remove('menu-open');
-        menuBtn.classList.remove('active');
-        menuOverlay.classList.remove('active');
-        menuOverlay.classList.add('invisible', 'opacity-0');
-        menuBtn.setAttribute('aria-expanded', 'false');
-        if (lenis) lenis.start();
-      });
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
+        closeMenu();
+      }
     });
   }
 
@@ -148,93 +157,93 @@ document.addEventListener('DOMContentLoaded', () => {
   if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
 
-    // Hero Entry Animation (Page Load)
+    // Hero Entry Animation
     gsap.from('.hero-reveal-fade', {
       opacity: 0,
-      y: 40,
-      duration: 1.2,
-      stagger: 0.25,
+      y: 28,
+      duration: 1.1,
+      stagger: 0.2,
       ease: 'power3.out',
     });
 
     // Concept Section Animation
-    gsap.from('#about h2, #about p, #about .grid', {
+    gsap.from('#about .about-reveal', {
       scrollTrigger: {
         trigger: '#about',
         start: 'top 80%',
       },
       opacity: 0,
-      y: 50,
-      duration: 1,
-      stagger: 0.2,
+      y: 32,
+      duration: 0.9,
+      stagger: 0.14,
       ease: 'power3.out',
     });
 
-    // Step Cards Cascade Fade-in (Robust Mobile-Friendly ScrollTrigger)
-    gsap.utils.toArray('#steps .grid > div').forEach((card) => {
+    // Step Cards Cascade Fade-in
+    gsap.utils.toArray('#steps .step-card').forEach((card) => {
       gsap.from(card, {
         scrollTrigger: {
           trigger: card,
-          start: 'top 85%',
+          start: 'top 86%',
           toggleActions: 'play none none none',
         },
         opacity: 0,
-        y: 30,
-        duration: 0.8,
+        y: 24,
+        duration: 0.75,
         ease: 'power2.out',
       });
     });
 
     // Before/After Section Animation
-    gsap.from('#before-after h2, #before-after p, #before-after .grid-cols-2', {
+    gsap.from('#before-after .ba-reveal', {
       scrollTrigger: {
         trigger: '#before-after',
         start: 'top 80%',
       },
       opacity: 0,
-      y: 50,
-      duration: 1,
-      stagger: 0.2,
+      y: 32,
+      duration: 0.9,
+      stagger: 0.14,
       ease: 'power3.out',
     });
 
     gsap.from('#before-after .ba-slider-container', {
       scrollTrigger: {
         trigger: '#before-after',
-        start: 'top 75%',
+        start: 'top 78%',
       },
       opacity: 0,
       scale: 0.98,
-      duration: 1.2,
+      duration: 1.0,
       ease: 'power2.out',
     });
 
-    // Menu Cards Fade-in (Robust Mobile-Friendly ScrollTrigger)
-    gsap.utils.toArray('#services .space-y-8 > div, #services .grid > div').forEach((card) => {
+    // Menu Cards Fade-in
+    gsap.utils.toArray('#services .menu-card').forEach((card) => {
       gsap.from(card, {
         scrollTrigger: {
           trigger: card,
-          start: 'top 85%',
+          start: 'top 88%',
           toggleActions: 'play none none none',
         },
         opacity: 0,
-        y: 30,
-        duration: 0.8,
+        y: 22,
+        duration: 0.75,
         ease: 'power2.out',
       });
     });
 
-    // Staff Cards Fade-in (Robust Mobile-Friendly ScrollTrigger)
-    gsap.utils.toArray('#staff .grid > div').forEach((card) => {
+    // Staff Cards Fade-in
+    gsap.utils.toArray('#staff .staff-card').forEach((card) => {
       gsap.from(card, {
         scrollTrigger: {
           trigger: card,
-          start: 'top 85%',
+          start: 'top 86%',
           toggleActions: 'play none none none',
         },
         opacity: 0,
-        y: 30,
-        duration: 0.8,
+        y: 24,
+        duration: 0.75,
         ease: 'power2.out',
       });
     });
@@ -246,9 +255,9 @@ document.addEventListener('DOMContentLoaded', () => {
         start: 'top 80%',
       },
       opacity: 0,
-      y: 30,
-      duration: 0.8,
-      stagger: 0.1,
+      y: 24,
+      duration: 0.75,
+      stagger: 0.08,
       ease: 'power2.out',
     });
   }
@@ -264,8 +273,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (baContainer && baHandle && imgAfter && afterInner) {
     let isDragging = false;
 
-    // after-inner は常にコンテナと同じ幅(px)を維持することで
-    // background-size: 200% auto の基準幅が変わらず完全アライメントを実現
     function updateAfterInnerWidth() {
       afterInner.style.width = baContainer.getBoundingClientRect().width + 'px';
     }
@@ -276,18 +283,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (position < 5)  position = 5;
       if (position > 95) position = 95;
 
-      // AFTER div: right-anchoredで幅 = (100-position)%
       imgAfter.style.width = `${100 - position}%`;
       baHandle.style.left  = `${position}%`;
-
-      // inner は常にフルコンテナ幅(px)
       afterInner.style.width = rect.width + 'px';
     }
 
-    // 初期化
     updateAfterInnerWidth();
 
-    // Mouse Events
     baContainer.addEventListener('mousedown', (e) => {
       isDragging = true;
       setSliderPosition(e.clientX);
@@ -299,7 +301,6 @@ document.addEventListener('DOMContentLoaded', () => {
       setSliderPosition(e.clientX);
     });
 
-    // Touch Events (Mobile)
     baContainer.addEventListener('touchstart', (e) => {
       isDragging = true;
       setSliderPosition(e.touches[0].clientX);
@@ -310,7 +311,6 @@ document.addEventListener('DOMContentLoaded', () => {
       setSliderPosition(e.touches[0].clientX);
     }, { passive: false });
 
-    // リサイズ時
     window.addEventListener('resize', () => {
       updateAfterInnerWidth();
       const pos = parseFloat(baHandle.style.left) || 50;
@@ -323,11 +323,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // 7. Swiper Carousel Initializations
   // ==========================================================================
   if (typeof Swiper !== 'undefined') {
-    // 7.2. Reviews Loop Swiper
-    const reviewsSwiper = new Swiper('.reviews-swiper', {
+    new Swiper('.reviews-swiper', {
       loop: true,
-      speed: 1000,
-      spaceBetween: 30,
+      speed: 900,
+      spaceBetween: 32,
       autoplay: {
         delay: 7000,
         disableOnInteraction: false,
@@ -339,7 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pagination: {
         el: '.reviews-pagination',
         clickable: true,
-      }
+      },
     });
   }
 
@@ -351,24 +350,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
   filterButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      // Toggle active states on tabs
       filterButtons.forEach(b => {
-        b.classList.remove('active', 'bg-theme-dark', 'text-white', 'shadow-md');
-        b.classList.add('bg-theme-bg', 'text-theme-dark', 'border', 'border-gray-100');
+        b.classList.remove('active', 'bg-theme-dark', 'text-white', 'border-theme-dark');
+        b.classList.add('bg-theme-card', 'text-theme-ink', 'border-theme-border');
       });
-      btn.classList.add('active', 'bg-theme-dark', 'text-white', 'shadow-md');
-      btn.classList.remove('bg-theme-bg', 'text-theme-dark', 'border', 'border-gray-100');
+      btn.classList.add('active', 'bg-theme-dark', 'text-white', 'border-theme-dark');
+      btn.classList.remove('bg-theme-card', 'text-theme-ink', 'border-theme-border');
 
       const filterVal = btn.getAttribute('data-filter');
 
-      // Filter gallery cards
       galleryItems.forEach(item => {
         const itemCategory = item.getAttribute('data-category');
-        if (filterVal === 'all' || itemCategory === filterVal || (filterVal === 'restoration' && itemCategory === 'restoration') || (filterVal === 'restoration' && item.getAttribute('data-menu').includes('髪質改善'))) {
+        const itemMenu = item.getAttribute('data-menu') || '';
+        if (
+          filterVal === 'all' ||
+          itemCategory === filterVal ||
+          (filterVal === 'restoration' && (itemCategory === 'restoration' || itemMenu.includes('髪質改善')))
+        ) {
           item.classList.remove('hidden');
-          // simple GSAP bounce animation on entry
           if (typeof gsap !== 'undefined') {
-            gsap.fromTo(item, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.4 });
+            gsap.fromTo(item, { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.35 });
           }
         } else {
           item.classList.add('hidden');
@@ -389,6 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightboxClose = lightbox ? lightbox.querySelector('.lightbox-close') : null;
   const lightboxPrev = lightbox ? lightbox.querySelector('.lightbox-prev') : null;
   const lightboxNext = lightbox ? lightbox.querySelector('.lightbox-next') : null;
+  const lightboxBookingBtn = lightbox ? lightbox.querySelector('.lightbox-booking-btn') : null;
 
   let currentGalleryIndex = 0;
   let activeGalleryItems = [];
@@ -398,26 +400,30 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function openLightbox(index) {
+    if (!lightbox) return;
     activeGalleryItems = getActiveGalleryItems();
     currentGalleryIndex = index;
     updateLightboxContent();
-    
+
     lightbox.classList.add('active');
     lightbox.classList.remove('invisible', 'opacity-0');
-    document.body.style.overflow = 'hidden'; // Lock scrolling
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
     if (lenis) lenis.stop();
   }
 
   function closeLightbox() {
+    if (!lightbox) return;
     lightbox.classList.remove('active');
     lightbox.classList.add('invisible', 'opacity-0');
-    document.body.style.overflow = ''; // Unlock scrolling
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
     if (lenis) lenis.start();
   }
 
   function updateLightboxContent() {
     const item = activeGalleryItems[currentGalleryIndex];
-    if (!item) return;
+    if (!item || !lightboxImg) return;
 
     const src = item.getAttribute('data-src');
     const title = item.getAttribute('data-title');
@@ -429,10 +435,10 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       lightboxImg.src = src;
       lightboxImg.alt = title;
-      lightboxTitle.textContent = title;
-      lightboxDesc.textContent = desc;
-      lightboxMenu.textContent = menuName;
-      lightboxStylist.textContent = stylistName;
+      if (lightboxTitle) lightboxTitle.textContent = title;
+      if (lightboxDesc) lightboxDesc.textContent = desc;
+      if (lightboxMenu) lightboxMenu.textContent = menuName;
+      if (lightboxStylist) lightboxStylist.textContent = stylistName;
       lightboxImg.style.opacity = '1';
     }, 150);
   }
@@ -451,10 +457,8 @@ document.addEventListener('DOMContentLoaded', () => {
     updateLightboxContent();
   }
 
-  // Attach gallery item click events
-  galleryItems.forEach((item, index) => {
+  galleryItems.forEach((item) => {
     item.addEventListener('click', () => {
-      // Find the index of this item in the currently visible items list
       activeGalleryItems = getActiveGalleryItems();
       const activeIndex = activeGalleryItems.indexOf(item);
       if (activeIndex !== -1) {
@@ -464,18 +468,17 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   if (lightbox) {
-    lightboxClose.addEventListener('click', closeLightbox);
-    lightboxNext.addEventListener('click', showNextImage);
-    lightboxPrev.addEventListener('click', showPrevImage);
+    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+    if (lightboxNext) lightboxNext.addEventListener('click', showNextImage);
+    if (lightboxPrev) lightboxPrev.addEventListener('click', showPrevImage);
+    if (lightboxBookingBtn) lightboxBookingBtn.addEventListener('click', closeLightbox);
 
-    // Close on backdrop click
     lightbox.addEventListener('click', (e) => {
       if (e.target === lightbox || e.target.classList.contains('lightbox-modal')) {
         closeLightbox();
       }
     });
 
-    // Keyboard controls
     document.addEventListener('keydown', (e) => {
       if (!lightbox.classList.contains('active')) return;
       if (e.key === 'Escape') closeLightbox();
@@ -494,7 +497,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const content = trigger.nextElementSibling;
       const isOpen = trigger.getAttribute('aria-expanded') === 'true';
 
-      // Close all other open accordion contents
       accordionTriggers.forEach(otherTrigger => {
         if (otherTrigger !== trigger && otherTrigger.getAttribute('aria-expanded') === 'true') {
           otherTrigger.setAttribute('aria-expanded', 'false');
@@ -502,7 +504,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
-      // Toggle current accordion content
       if (isOpen) {
         trigger.setAttribute('aria-expanded', 'false');
         content.style.maxHeight = '0px';

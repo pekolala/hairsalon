@@ -1,12 +1,26 @@
 /* ==========================================================================
-   LUMIÈRE - High-End Minimalist Luxury Hair Salon
-   Custom Styles (Tailwind CSS Extenders)
+   LUMIÈRE - Private Hair Salon (Minami-Aoyama / Omotesando)
+   Refined Warm Linen & Minimalist Editorial Styles
    ========================================================================== */
+
+:root {
+  --bg-linen: #F8F5F0;
+  --bg-surface: #F1ECE4;
+  --bg-card: #FDFCFA;
+  --ink-primary: #262320;
+  --ink-secondary: #5C564F;
+  --ink-muted: #847C73;
+  --accent-brass: #B8986E;
+  --accent-brass-dark: #96774F;
+  --sage-muted: #6E7E6C;
+  --line-green: #4C6E5D;
+  --border-warm: #E6DFD5;
+}
 
 /* Defaults & Custom Scrollbar */
 html {
   scrollbar-width: thin;
-  scrollbar-color: #C5A880 #1A1A1A;
+  scrollbar-color: var(--accent-brass) var(--bg-surface);
 }
 
 ::-webkit-scrollbar {
@@ -14,11 +28,11 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: #1A1A1A;
+  background: var(--bg-surface);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C5A880;
+  background: var(--accent-brass);
   border-radius: 3px;
 }
 
@@ -29,95 +43,126 @@ html, body {
 }
 
 body {
-  background-color: #FBF9F6;
-  color: #1A1A1A;
+  background-color: var(--bg-linen);
+  color: var(--ink-primary);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-feature-settings: "palt";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   /* 日本語の自然な改行制御 */
   line-break: strict;
   overflow-wrap: break-word;
   word-break: normal;
 }
 
-/* 見出し：両端が均等になる改行（モダンブラウザ対応） */
+/* 見出し：プロポーショナルメトリクスと自然な改行 */
 h1, h2, h3, h4, h5, h6 {
+  font-feature-settings: "palt";
   text-wrap: balance;
-  word-break: auto-phrase;
 }
 
-/* 日本語見出しのletter-spacingを適切な値に抑える
-   （tracking-widest は英字向けで日本語に過剰なため） */
-h2.font-serif, h3.font-serif {
+h1.font-serif,
+h2.font-serif,
+h3.font-serif {
   letter-spacing: 0.08em;
 }
 
-/* 本文段落：禁則処理を守りつつ自然に折り返す */
-p, span, li, a {
-  word-break: auto-phrase;
+/* 数値・価格の等幅揃え */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-
-/* Custom Gold Gradient & Buttons */
-.text-gold-gradient {
-  background: linear-gradient(135deg, #C5A880 0%, #A3845B 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
+/* Refined Warm Accent Buttons */
 .btn-gold {
-  background: linear-gradient(135deg, #C5A880 0%, #A3845B 100%);
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(135deg, #BA9A70 0%, #9A7B53 100%);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              background 0.4s ease;
 }
 
 .btn-gold:hover {
-  box-shadow: 0 12px 30px rgba(197, 168, 128, 0.3);
-  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -8px rgba(154, 123, 83, 0.38);
+  transform: translateY(-1px);
 }
 
-/* Hero Section Overlay */
+.btn-line {
+  background-color: var(--line-green);
+  transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.btn-line:hover {
+  background-color: #3E5C4D;
+  box-shadow: 0 10px 24px -8px rgba(62, 92, 77, 0.32);
+}
+
+/* Airy Hairline Card Surface */
+.salon-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  box-shadow: 0 12px 32px -20px rgba(38, 35, 32, 0.09);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.salon-card:hover {
+  border-color: rgba(184, 152, 110, 0.48);
+  box-shadow: 0 18px 40px -22px rgba(38, 35, 32, 0.14);
+}
+
+/* Hero Section Overlay — warm subtle vignette */
 .hero-overlay-tint {
   background: linear-gradient(
     to bottom,
-    rgba(26, 26, 26, 0.4) 0%,
-    rgba(26, 26, 26, 0.5) 50%,
-    rgba(26, 26, 26, 0.85) 100%
+    rgba(30, 26, 23, 0.38) 0%,
+    rgba(30, 26, 23, 0.44) 50%,
+    rgba(30, 26, 23, 0.76) 100%
   );
 }
 
-/* Header Scrolled State */
+/* Header Scrolled State — airy translucent linen */
 header.scrolled {
   padding-top: 1rem;
   padding-bottom: 1rem;
-  background-color: rgba(26, 26, 26, 0.8);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom-color: rgba(197, 168, 128, 0.15);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
+  background-color: rgba(248, 245, 240, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: var(--border-warm);
+  box-shadow: 0 8px 28px -18px rgba(38, 35, 32, 0.12);
 }
 
-header.scrolled a.font-cormorant {
-  color: #FFFFFF;
+header.scrolled .header-brand {
+  color: var(--ink-primary);
 }
 
 header.scrolled nav a {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--ink-secondary);
 }
 
 header.scrolled nav a:hover {
-  color: #C5A880;
+  color: var(--accent-brass-dark);
+}
+
+header.scrolled .mobile-menu-btn {
+  color: var(--ink-primary);
+}
+
+/* Keep brand dark when fullscreen overlay is open */
+body.menu-open header .header-brand {
+  color: var(--ink-primary);
 }
 
 /* Mobile Hamburger Animation */
 .mobile-menu-btn.active .menu-line:nth-child(1) {
-  transform: translateY(4px) rotate(45deg);
-  background-color: #1A1A1A;
+  transform: translateY(3.75px) rotate(45deg);
+  background-color: var(--ink-primary);
 }
 
 .mobile-menu-btn.active .menu-line:nth-child(2) {
-  transform: translateY(-4px) rotate(-45deg);
-  background-color: #1A1A1A;
+  transform: translateY(-3.75px) rotate(-45deg);
+  background-color: var(--ink-primary);
 }
 
 .mobile-menu-btn.active {
-  color: #1A1A1A !important;
+  color: var(--ink-primary) !important;
 }
 
 /* Menu Overlay Active State */
@@ -133,7 +178,7 @@ header.scrolled nav a:hover {
 }
 
 .scroll-line-active {
-  animation: scrollLine 2.2s infinite ease-in-out;
+  animation: scrollLine 2.4s infinite ease-in-out;
 }
 
 /* Before/After Drag Slider */
@@ -143,68 +188,57 @@ header.scrolled nav a:hover {
 
 .ba-slider {
   user-select: none;
-}
-
-.img-after img {
-  max-width: none; /* Crucial for clipping to work correctly */
+  touch-action: pan-y;
 }
 
 .ba-handle-button {
-  background-color: #1A1A1A;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: var(--bg-card);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.3s ease,
+              border-color 0.3s ease;
 }
 
 .ba-handle:hover .ba-handle-button {
-  transform: scale(1.1);
-  background-color: #C5A880;
-  border-color: #FFFFFF;
+  transform: scale(1.08);
+  background-color: var(--accent-brass);
+  border-color: var(--bg-card);
 }
 
-.ba-handle:hover .ba-handle-button i {
+.ba-handle:hover .ba-handle-button svg {
   color: #FFFFFF;
 }
 
 /* Swiper Bullet Pagination Customization */
-.staff-pagination .swiper-pagination-bullet {
-  background: #1A1A1A !important;
-  opacity: 0.15;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  margin: 0 5px !important;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.staff-pagination .swiper-pagination-bullet-active {
-  background: #C5A880 !important;
-  opacity: 1;
-  transform: scale(1.4);
-}
-
 .reviews-pagination .swiper-pagination-bullet {
-  background: #1A1A1A !important;
-  opacity: 0.15;
-  width: 5px;
-  height: 5px;
+  background: var(--ink-primary) !important;
+  opacity: 0.16;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   margin: 0 5px !important;
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reviews-pagination .swiper-pagination-bullet-active {
-  background: #C5A880 !important;
+  background: var(--accent-brass) !important;
   opacity: 1;
-  transform: scale(1.4);
+  transform: scale(1.35);
 }
 
-/* Monotone Google Map Styling */
+/* Hide default Swiper arrow pseudo-elements on custom buttons */
+.reviews-prev::after,
+.reviews-next::after {
+  display: none !important;
+}
+
+/* Soft Warm Map Styling */
 .access-map iframe {
-  filter: grayscale(1) invert(0) contrast(1.05);
+  filter: grayscale(0.85) sepia(0.08) contrast(0.98);
   transition: filter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .access-map:hover iframe {
-  filter: grayscale(0);
+  filter: grayscale(0) sepia(0);
 }
 
 /* Accordion Smooth Transitions */
@@ -212,7 +246,7 @@ header.scrolled nav a:hover {
   transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.accordion-trigger[aria-expanded="true"] i {
+.accordion-trigger[aria-expanded="true"] .accordion-icon {
   transform: rotate(180deg);
 }
 
@@ -220,6 +254,11 @@ header.scrolled nav a:hover {
 .lightbox-modal.active {
   visibility: visible;
   opacity: 1;
+}
+
+/* Mobile CTA Safe Area */
+.mobile-cta-bar {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* Lenis Smooth Scroll Configuration */
@@ -243,23 +282,9 @@ html.lenis {
   pointer-events: none;
 }
 
-/* GSAP Scroll Reveal Init States (for page load fade-in) */
-.gsap-reveal {
-  opacity: 0;
-  transform: translateY(30px);
-}
-
-.gsap-reveal-left {
-  opacity: 0;
-  transform: translateX(-40px);
-}
-
-.gsap-reveal-right {
-  opacity: 0;
-  transform: translateX(40px);
-}
-
-.gsap-reveal-zoom {
-  opacity: 0;
-  transform: scale(0.95);
+/* Focus Ring Accessibility */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent-brass);
+  outline-offset: 2px;
 }
